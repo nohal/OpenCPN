@@ -44,6 +44,7 @@
 #include "model/ocpn_types.h"
 #include "model/ocpn_utils.h"
 #include "model/own_ship.h"
+#include "model/plugin_loader.h"
 #include "model/routeman.h"
 #include "model/select.h"
 #include "model/semantic_vers.h"
@@ -1365,6 +1366,28 @@ TEST(IpcClient, Open) { IpcOpen run_test; }
 TEST(Plugin, Basic) { PluginMsgApp app; }
 
 #endif  // __unix__
+
+#ifdef __WXOSX__
+TEST(Plugin, WxVersionCompatibility) {
+  const auto path =
+      (std::filesystem::temp_directory_path() / "ocpn_compat_pi.dylib")
+          .string();
+  auto is_compatible = [&path](const std::string& content) {
+    std::ofstream(path, std::ios::binary) << content;
+    return PluginLoader::GetInstance()->CheckPluginCompatibility(path);
+  };
+  const std::string own =
+      std::to_string(wxMAJOR_VERSION) + "." + std::to_string(wxMINOR_VERSION);
+  const std::string lib("@rpath/libwx_baseu-");
+  EXPECT_TRUE(is_compatible(lib + own + ".dylib"));
+  EXPECT_TRUE(is_compatible(lib + own + ".0.0.0.dylib"));
+  EXPECT_TRUE(is_compatible("no wxWidgets here"));
+  EXPECT_FALSE(is_compatible(lib + "2.8.dylib"));
+  EXPECT_FALSE(is_compatible(lib + own + "9.dylib"));
+  std::filesystem::remove(path);
+  EXPECT_FALSE(PluginLoader::GetInstance()->CheckPluginCompatibility(path));
+}
+#endif
 
 TEST(FormatTime, Basic) {
   wxTimeSpan span(0, 0, 7200, 0);

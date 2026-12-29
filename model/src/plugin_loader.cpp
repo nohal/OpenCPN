@@ -26,6 +26,8 @@
 #include "config.h"
 
 #include <algorithm>
+#include <fstream>
+#include <iterator>
 #include <set>
 #include <sstream>
 #include <vector>
@@ -1262,9 +1264,23 @@ FailureEpilogue:
 bool PluginLoader::CheckPluginCompatibility(const wxString& plugin_file) {
   bool b_compat = false;
 #ifdef __WXOSX__
-  // TODO: Actually do some tests (In previous versions b_compat was initialized
-  // to true, so the actual behavior was exactly like this)
-  b_compat = true;
+  // The names of the linked libraries are stored as plain text at the beginning
+  // of the binary. All wxWidgets libraries depend on wx_baseu, so the first
+  // reference to it tells which wxWidgets the plugin was built against.
+  std::ifstream f(plugin_file.fn_str().data(), std::ios::binary);
+  if (!f) {
+    wxLogMessage("Plugin %s can't be opened", plugin_file);
+    return false;
+  }
+  const std::string data((std::istreambuf_iterator<char>(f)),
+                         std::istreambuf_iterator<char>());
+  const std::string lib("libwx_baseu-");
+  const std::string version = std::to_string(wxMAJOR_VERSION) + "." +
+                              std::to_string(wxMINOR_VERSION) + ".";
+  const size_t pos = data.find(lib);
+  // A plugin not linked to wxWidgets cannot bring in a conflicting version.
+  b_compat = pos == std::string::npos ||
+             data.compare(pos + lib.size(), version.size(), version) == 0;
 #endif
 #ifdef __WXMSW__
   // For Windows we identify the dll file containing the core wxWidgets
