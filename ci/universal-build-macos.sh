@@ -19,7 +19,7 @@ export MACOSX_DEPLOYMENT_TARGET=${MACOSX_DEPLOYMENT_TARGET:-11.0}
 # URL of the repository to download the dependency bundle from
 export DEPS_BUNDLE_REPO="${DEPS_BUNDLE_REPO:-https://dl.cloudsmith.io/public/nohal/opencpn-dependencies/raw/files}"
 # Name of the bundle
-export DEPS_BUNDLE_FILE="${DEPS_BUNDLE_FILE:-macos_deps_universal-opencpn.tar.xz}"
+export DEPS_BUNDLE_FILE="${DEPS_BUNDLE_FILE:-macos_deps_universal-opencpn-wx34.tar.xz}"
 # Where to unpack the bundle
 export DEPS_BUNDLE_DEST="${DEPS_BUNDLE_DEST:-/usr/local}"
 # What architecture(s) to build for
@@ -59,7 +59,7 @@ done
 # OpenCPN can be built against any wxWidgets version newer than 3.2.0
 # but the resulting binary will (almost certainly) not be ABI compatible with 3rd party plugins
 # For convenience and to save build time, we distribute a bundled build of wxWidgets.
-# Note: For local builds it is completely OK to build against any other version of wxWidgets 3.2,
+# Note: For local builds it is completely OK to build against any other version of wxWidgets 3.4,
 # for example installed from Homebrew, just keep in mind that such products should not be distributed
 # as they will cause interoperability problems with plugins
 if [ ! -f /tmp/${DEPS_BUNDLE_FILE} ]; then
@@ -99,7 +99,7 @@ cmake -DOCPN_CI_BUILD=$CI_BUILD \
   -DCMAKE_OSX_ARCHITECTURES="${ARCHS}" \
   -DOCPN_USE_SYSTEM_LIBARCHIVE=OFF \
   -DOCPN_DEPS_BUNDLE_PATH=${DEPS_BUNDLE_DEST} \
-  -DwxWidgets_CONFIG_EXECUTABLE=${DEPS_BUNDLE_DEST}/lib/wx/config/osx_cocoa-unicode-3.2 \
+  -DwxWidgets_CONFIG_EXECUTABLE=${DEPS_BUNDLE_DEST}/lib/wx/config/osx_cocoa-unicode-3.4 \
   -DCMAKE_APPBUNDLE_PATH=${DEPS_BUNDLE_DEST} \
   -DwxWidgets_CONFIG_OPTIONS="--prefix=${DEPS_BUNDLE_DEST}" \
   ..
@@ -112,7 +112,7 @@ make -j$(sysctl -n hw.physicalcpu)
 app="OpenCPN.app/Contents/MacOS/OpenCPN"
 for lib in $(otool -L ${app} | grep libwx | cut -d' ' -f 1)
 do
-  newlib="$(echo $lib | sed 's/-3\.2.*\.dylib/-3.2.dylib/g')"
+  newlib="$(echo $lib | sed 's/-3\.4.*\.dylib/-3.4.dylib/g')"
   echo "${lib} -> ${newlib}"
   install_name_tool -change ${lib} ${newlib} ${app}
 done

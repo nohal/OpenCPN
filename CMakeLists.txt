@@ -701,7 +701,7 @@ if (NOT QT_ANDROID)
   # find_package(wxWidgets COMPONENTS ${wxWidgets_FIND_COMPONENTS} REQUIRED )
   if (APPLE AND OCPN_USE_DEPS_BUNDLE)
     set(wxWidgets_CONFIG_EXECUTABLE
-        "${OCPN_DEPS_BUNDLE_PATH}/lib/wx/config/osx_cocoa-unicode-3.2"
+        "${OCPN_DEPS_BUNDLE_PATH}/lib/wx/config/osx_cocoa-unicode-3.4"
     )
     set(wxWidgets_CONFIG_OPTIONS "--prefix=${OCPN_DEPS_BUNDLE_PATH}")
   endif ()

@@ -29,7 +29,7 @@ brew install lz4
 brew install mpg123
 brew install xz
 brew install zstd
-brew install wxwidgets@3.2
+brew install wxwidgets@3.4
 brew install libarchive
 brew install create-dmg
 brew install gpatch
