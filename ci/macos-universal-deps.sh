@@ -15,23 +15,21 @@ fi
 
 ncpu=$(sysctl -n hw.ncpu)
 
-scriptpath="$(realpath $0)"
-
 echo "Installing dependencies for ${arch} into ${cache_dir}"
 
-ogg_version="1.3.5"
+ogg_version="1.3.6"
 vorbis_version="1.3.7"
-flac_version="1.4.3"
-opus_version="1.5.2"
+flac_version="1.5.0"
+opus_version="1.6.1"
 blake2_version="0.98.1"
-zstd_version="1.5.7"
-libarchive_version="3.8.5"
-mpg123_version="1.32.8"
-lame_version="3.100"
+zstd_version="1.6.0"
+libarchive_version="3.8.12"
+mpg123_version="1.34.1"
+lame_version="4.1"
 libsndfile_version="1.2.2"
-libusb_version="1.0.29"
-openssl_version="3.5.4"
-wx_version="3.2.9"
+libusb_version="1.0.30"
+openssl_version="3.5.10"
+wx_version="3.4.0"
 
 macos_deployment_target="10.13"
 
@@ -117,8 +115,8 @@ if [[ "${arch}" = *"x86_64"* ]]; then
   arch -arch x86_64 ./configure --prefix="${cache_dir}" --disable-debug --disable-dependency-tracking --disable-static
   arch -arch x86_64 make -j ${ncpu}
   if [[ "${arch}" = *"x86_64"* ]] && [[ "${arch}" = *"arm64"* ]]; then
-    mv src/libFLAC/.libs/libFLAC.12.dylib libFLAC.12.dylib.x86_64
-    mv src/libFLAC++/.libs/libFLAC++.10.dylib libFLAC++.10.dylib.x86_64
+    mv src/libFLAC/.libs/libFLAC.14.dylib libFLAC.14.dylib.x86_64
+    mv src/libFLAC++/.libs/libFLAC++.11.dylib libFLAC++.11.dylib.x86_64
     make clean
   fi
 fi
@@ -126,13 +124,13 @@ if [[ "${arch}" = *"arm64"* ]]; then
   arch -arch arm64 ./configure --prefix="${cache_dir}" --disable-debug --disable-dependency-tracking --disable-static
   arch -arch arm64 make -j ${ncpu}
   if [[ "${arch}" = *"x86_64"* ]] && [[ "${arch}" = *"arm64"* ]]; then
-    mv src/libFLAC/.libs/libFLAC.12.dylib libFLAC.12.dylib.arm64
-    mv src/libFLAC++/.libs/libFLAC++.10.dylib libFLAC++.10.dylib.arm64
+    mv src/libFLAC/.libs/libFLAC.14.dylib libFLAC.14.dylib.arm64
+    mv src/libFLAC++/.libs/libFLAC++.11.dylib libFLAC++.11.dylib.arm64
   fi
 fi
 if [[ "${arch}" = *"x86_64"* ]] && [[ "${arch}" = *"arm64"* ]]; then
-  lipo -create libFLAC.12.dylib.arm64 libFLAC.12.dylib.x86_64 -output src/libFLAC/.libs/libFLAC.12.dylib
-  lipo -create libFLAC++.10.dylib.arm64 libFLAC++.10.dylib.x86_64 -output src/libFLAC++/.libs/libFLAC++.10.dylib
+  lipo -create libFLAC.14.dylib.arm64 libFLAC.14.dylib.x86_64 -output src/libFLAC/.libs/libFLAC.14.dylib
+  lipo -create libFLAC++.11.dylib.arm64 libFLAC++.11.dylib.x86_64 -output src/libFLAC++/.libs/libFLAC++.11.dylib
 fi
 make install
 cd ..
@@ -284,13 +282,9 @@ if [ ! -f lame-${lame_version}.tar.gz ]; then
 fi
 tar xjf lame-${lame_version}.tar.gz
 cd lame-${lame_version}
-cat > lame_init_old.patch << EOF
-2d1
-< lame_init_old
-EOF
-patch include/libmp3lame.sym lame_init_old.patch
+# libsndfile decodes using mpg123 directly, the LAME decoder is not needed
 if [[ "${arch}" = *"x86_64"* ]]; then
-  CFLAGS='-arch x86_64' CPPFLAGS='-arch x86_64' ./configure --build=x86_64-darwin --disable-frontend --disable-static --enable-nasm --disable-dependency-tracking --disable-debug --prefix="${cache_dir}"
+  CFLAGS='-arch x86_64' CPPFLAGS='-arch x86_64' ./configure --build=x86_64-darwin --disable-decoder --disable-frontend --disable-static --disable-dependency-tracking --disable-debug --prefix="${cache_dir}"
   make -j ${ncpu}
   if [[ "${arch}" = *"x86_64"* ]] && [[ "${arch}" = *"arm64"* ]]; then
     mv libmp3lame/.libs/libmp3lame.0.dylib libmp3lame.0.dylib.x86-64
@@ -298,7 +292,7 @@ if [[ "${arch}" = *"x86_64"* ]]; then
   fi
 fi
 if [[ "${arch}" = *"arm64"* ]]; then
-  CFLAGS='-arch arm64' CPPFLAGS='-arch arm64' ./configure --build=aarch64-darwin --disable-frontend --disable-static --enable-nasm --disable-dependency-tracking --disable-debug --prefix="${cache_dir}"
+  CFLAGS='-arch arm64' CPPFLAGS='-arch arm64' ./configure --build=aarch64-darwin --disable-decoder --disable-frontend --disable-static --disable-dependency-tracking --disable-debug --prefix="${cache_dir}"
   make -j ${ncpu}
   if [[ "${arch}" = *"x86_64"* ]] && [[ "${arch}" = *"arm64"* ]]; then
     mv libmp3lame/.libs/libmp3lame.0.dylib libmp3lame.0.dylib.arm64
@@ -393,13 +387,6 @@ if [ ! -f wxWidgets-${wx_version}.tar.bz2 ]; then
 fi
 tar xJf wxWidgets-${wx_version}.tar.bz2
 cd wxWidgets-${wx_version}
-
-# Apply the patch for wxSlider on macOS
-patch < $(dirname "${scriptpath}")/../buildosx/wx_slider_patch.diff
-# The following patch is required to build usable wxWidgets on Sonoma and new Xcode,
-# but breaks ABI compatibility with O 5.8. Bundle built with it applied (or containing wxWidgets newer than 3.2.4)
-# must not be used to build plugins until O 5.8 support is phased out.
-#patch < $(dirname "${scriptpath}")/../buildosx/wx_sonoma_scrolled_window_clip.diff
 
 ./configure \
       --with-cxx=11 \
