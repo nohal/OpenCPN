@@ -72,12 +72,12 @@ For local development the wxWidgets from Homebrew (or built locally) can be used
  $ brew install wxwidgets
 
 But to get results fully compatible with the official OpenCPN
-builds, which retain compatibility with older macOS versions, wxWidgets must be version 3.2.x (>=3.2.5)  built manually.
-For modern Macs, OpenCPN is built as a universal binary against set of prebuilt dependencies available from https://dl.cloudsmith.io/public/nohal/opencpn-dependencies/raw/files/macos_deps_universal-opencpn.tar.xz
+builds, which retain compatibility with older macOS versions, wxWidgets must be version 3.4.x built manually.
+For modern Macs, OpenCPN is built as a universal binary against set of prebuilt dependencies available from https://dl.cloudsmith.io/public/nohal/opencpn-dependencies/raw/files/macos_deps_universal-opencpn-wx34.tar.xz
 
 To build wxWidgets manually, you may use the following process:
 
- $ git clone --recurse-submodules --depth 1 --branch v3.2.5 https://github.com/wxWidgets/wxWidgets.git
+ $ git clone --recurse-submodules --depth 1 --branch v3.4.0 https://github.com/wxWidgets/wxWidgets.git
  $ cd wxWidgets
  $ mkdir build-release && cd build-release
  $ ../configure --with-cxx=11 --with-macosx-version-min=10.13 --enable-unicode --with-osx-cocoa --enable-aui --disable-debug --with-opengl --without-subdirs
