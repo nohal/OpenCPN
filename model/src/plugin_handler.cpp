@@ -406,7 +406,7 @@ bool PluginHandler::IsCompatible(const PluginMetadata& metadata, const char* os,
   }
   // macOS is an exception as packages with universal binaries can support both
   // x86_64 and arm64 at the same time
-  if (host.abi() == "darwin-wx32" && plugin.abi() == "darwin-wx32") {
+  if (host.abi() == "darwin-wx34" && plugin.abi() == "darwin-wx34") {
     OCPN_OSDetail* detail = g_BasePlatform->GetOSDetail();
     auto found = metadata.target_arch.find(detail->osd_arch);
     if (found != std::string::npos) {
